@@ -1,0 +1,28 @@
+package loy091.attackindicator.config;
+
+import me.shedaniel.autoconfig.ConfigData;
+import me.shedaniel.autoconfig.annotation.Config;
+import me.shedaniel.autoconfig.annotation.ConfigEntry;
+
+import loy091.attackindicator.indicator.IconMaterialMode;
+import loy091.attackindicator.indicator.WeaponMaterial;
+
+@Config(name = "attackindicator") // <-- Changed from "SimpleAttackIndicator"
+public class AttackIndicatorConfig implements ConfigData {
+
+    @ConfigEntry.Category("sword")
+    @ConfigEntry.Gui.Tooltip
+    public IconMaterialMode swordIconMode = IconMaterialMode.AUTO;
+
+    @ConfigEntry.Category("sword")
+    @ConfigEntry.Gui.Tooltip
+    public WeaponMaterial manualSwordMaterial = WeaponMaterial.DIAMOND;
+
+    @ConfigEntry.Category("axe")
+    @ConfigEntry.Gui.Tooltip
+    public IconMaterialMode axeIconMode = IconMaterialMode.AUTO;
+
+    @ConfigEntry.Category("axe")
+    @ConfigEntry.Gui.Tooltip
+    public WeaponMaterial manualAxeMaterial = WeaponMaterial.DIAMOND;
+}

@@ -1,0 +1,18 @@
+{
+  "text.autoconfig.attackindicator.title": "Simple Attack Indicator Config",
+
+  "text.autoconfig.attackindicator.category.sword": "Sword Settings",
+  "text.autoconfig.attackindicator.category.axe": "Axe Settings",
+
+  "text.autoconfig.attackindicator.option.swordIconMode": "Sword Icon Mode",
+  "text.autoconfig.attackindicator.option.swordIconMode.@Tooltip": "Choose between AUTO/MANUAL/RANDOM material config for swords.",
+
+  "text.autoconfig.attackindicator.option.manualSwordMaterial": "Manual Sword Material",
+  "text.autoconfig.attackindicator.option.manualSwordMaterial.@Tooltip": "Select the default material used when Sword Icon Mode is set to MANUAL.",
+
+  "text.autoconfig.attackindicator.option.axeIconMode": "Axe Icon Mode",
+  "text.autoconfig.attackindicator.option.axeIconMode.@Tooltip": "Choose between AUTO/MANUAL/RANDOM material config for axes.",
+
+  "text.autoconfig.attackindicator.option.manualAxeMaterial": "Manual Axe Material",
+  "text.autoconfig.attackindicator.option.manualAxeMaterial.@Tooltip": "Select the default material used when Axe Icon Mode is set to MANUAL."
+}

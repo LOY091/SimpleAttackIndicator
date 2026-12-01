@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "attackindicator",
+	"version": "${version}",
+	"name": "SimpleAttackIndicator",
+	"description": "A mod that adds a simple tiny version of your weapon above your crosshair to help you attack :)",
+	"authors": [
+		"LOY091"
+	],
+	"license": "MIT",
+	"icon": "assets/attackindicator/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"loy091.attackindicator.SimpleAttackIndicator"
+		],
+		"client": [
+			"loy091.attackindicator.SimpleAttackIndicatorClient"
+		],
+		"modmenu": [
+			"loy091.attackindicator.AttackIndicatorModMenu"
+		]
+	},
+	"mixins": [
+		"attackindicator.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.10",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"cloth-config": "*",
+		"modmenu": "*"
+	}
+}
