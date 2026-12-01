@@ -1,8 +1,8 @@
 package loy091.attackindicator.indicator;
 
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
 public enum WeaponMaterial {
     WOOD, STONE, IRON, GOLD, DIAMOND, NETHERITE;
@@ -15,7 +15,7 @@ public enum WeaponMaterial {
      * callers should have a fallback for that case.
      */
     public static WeaponMaterial fromItem(Item item) {
-        Identifier id = Registries.ITEM.getId(item);
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         String path = id.getPath();
 
         if (path.startsWith("wooden_")) return WOOD;

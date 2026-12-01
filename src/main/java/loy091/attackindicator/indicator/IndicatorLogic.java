@@ -4,20 +4,18 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Random;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.AxeItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.MaceItem;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-
 import me.shedaniel.autoconfig.AutoConfig;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import loy091.attackindicator.config.AttackIndicatorConfig;
 
 public class IndicatorLogic {
@@ -28,8 +26,8 @@ public class IndicatorLogic {
     private static final Map<WeaponCategory, WeaponMaterial> randomMaterialCache = new EnumMap<>(WeaponCategory.class);
     private static final Random RANDOM = new Random();
 
-    public static IndicatorState compute(ClientPlayerEntity player) {
-        ItemStack heldStack = player.getMainHandStack();
+    public static IndicatorState compute(LocalPlayer player) {
+        ItemStack heldStack = player.getMainHandItem();
         WeaponCategory category = classifyHeldItem(heldStack);
 
         boolean justSwitchedIntoCategory = category != lastCategory;
@@ -46,7 +44,7 @@ public class IndicatorLogic {
             return new IndicatorState(category, 0f, false, ShieldWarningState.HIDDEN, material);
         }
 
-        float cooldown = player.getAttackCooldownProgress(0.5f);
+        float cooldown = player.getAttackStrengthScale(0.5f);
 
         boolean specialReady = switch (category) {
             case SWORD, AXE -> cooldown >= 0.9f && isCriticalHitPossible(player);
@@ -108,33 +106,33 @@ public class IndicatorLogic {
         return WeaponCategory.NONE;
     }
 
-    private static boolean isCriticalHitPossible(ClientPlayerEntity player) {
+    private static boolean isCriticalHitPossible(LocalPlayer player) {
         return player.fallDistance > 0.0f
-                && !player.isOnGround()
-                && !player.isClimbing()
-                && !player.isTouchingWater()
+                && !player.onGround()
+                && !player.onClimbable()
+                && !player.isInWater()
                 && !player.isSprinting()
-                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
+                && !player.hasEffect(MobEffects.BLINDNESS)
                 && player.getVehicle() == null;
     }
 
-    private static boolean isMaceSmashPossible(ClientPlayerEntity player) {
+    private static boolean isMaceSmashPossible(LocalPlayer player) {
         return player.fallDistance > 1.5f
-                && !player.isOnGround()
-                && !player.isClimbing()
+                && !player.onGround()
+                && !player.onClimbable()
                 && !player.isFallFlying()
                 && player.getVehicle() == null;
     }
 
-    private static LivingEntity getValidTargetInRange(ClientPlayerEntity player) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        HitResult target = client.crosshairTarget;
+    private static LivingEntity getValidTargetInRange(LocalPlayer player) {
+        Minecraft client = Minecraft.getInstance();
+        HitResult target = client.hitResult;
 
         if (!(target instanceof EntityHitResult entityHit)) return null;
         if (!(entityHit.getEntity() instanceof LivingEntity living) || !living.isAlive()) return null;
 
-        double reach = player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-        double distance = player.getEyePos().distanceTo(living.getPos());
+        double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        double distance = player.getEyePosition().distanceTo(living.position());
 
         return distance <= reach ? living : null;
     }
