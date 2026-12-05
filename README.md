@@ -68,3 +68,5 @@ The source uses Stonecutter's `//?` conditions and replacements for compatibilit
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Note : AI was used in help of implementing the universal .jar
