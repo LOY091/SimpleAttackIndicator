@@ -1,4 +1,7 @@
-# SimpleAttackIndicator
+# SimpleAttackIndicator [<img src="https://cdn.simpleicons.org/curseforge/F16436" width="20" height="20" alt="CurseForge">][curseforge] [<img src="https://cdn.simpleicons.org/modrinth/1BD96A" width="20" height="20" alt="Modrinth">][modrinth]
+
+[curseforge]: https://www.curseforge.com/minecraft/mc-mods
+[modrinth]: https://modrinth.com/mods
 
 A client-side Fabric mod that shows a small weapon icon and attack cooldown indicator above the crosshair.
 
