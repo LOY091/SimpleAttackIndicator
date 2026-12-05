@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}_bundle",
+  "version": "${version}",
+  "name": "${name} Bundle",
+  "description": "Contains the builds for each supported Minecraft version.",
+  "authors": ["${author}"],
+  "license": "${license}",
+  "environment": "client",
+  "depends": {
+    "fabricloader": "${loader}",
+    "minecraft": ${minecraft},
+    "${modId}": "=${version}",
+    "fabric-api": "*",
+    "cloth-config": "*"
+  },
+  "jars": ${jars},
+  "custom": {
+    "modmenu": {
+      "badges": ["library"],
+      "parent": "${modId}"
+    }
+  }
+}

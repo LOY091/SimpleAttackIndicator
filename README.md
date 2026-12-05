@@ -4,7 +4,7 @@ A client-side Fabric mod that shows a small weapon icon and attack cooldown indi
 
 ## Supported Minecraft versions
 
-This repository builds one JAR per Minecraft release, from **1.20.1 through 26.3**:
+The universal Fabric JAR supports every stable Minecraft release from **1.20.1 through 26.3**.
 
 | Java | Minecraft releases |
 | --- | --- |
@@ -12,7 +12,7 @@ This repository builds one JAR per Minecraft release, from **1.20.1 through 26.3
 | 21 | 1.20.5, 1.20.6, 1.21–1.21.11 |
 | 25 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
 
-Every stable release in that range has its own target. The mace indicator is only active on Minecraft 1.21 and newer.
+The mace indicator is available on Minecraft 1.21 and newer.
 
 ## Runtime dependencies
 
@@ -21,19 +21,21 @@ Every stable release in that range has its own target. The mace indicator is onl
 - [Cloth Config API](https://modrinth.com/mod/cloth-config)
 - [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds the in-game configuration screen.
 
-Install the mod JAR whose `+mc...` suffix exactly matches your Minecraft version.
+Place `attackindicator-1.0.3-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
 
 ## Building
 
 Use **JDK 25 to run Gradle**. In IntelliJ IDEA, set **Gradle JVM** to JDK 25 under **Settings → Build, Execution, Deployment → Build Tools → Gradle**, then reload the Gradle project. The Foojay toolchain resolver can download JDK 17 or 21 for targets that require them.
 
-Build every supported Minecraft version and collect the release jars:
+Build the installable JAR for all supported Minecraft versions.
 
 ```powershell
-./gradlew buildAndCollectAll
+./gradlew buildUniversalJar
 ```
 
-Release and source jars are written to `build/libs/1.0.3/`.
+The output is `build/libs/attackindicator-1.0.3-universal.jar`. Fabric Loader selects the matching build from the JAR.
+
+Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.3/`.
 
 Build one specific version:
 
