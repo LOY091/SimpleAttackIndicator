@@ -3,7 +3,7 @@
 mod.id = "attackindicator"
 mod.name = "SimpleAttackIndicator"
 mod.group = "loy091.attackindicator"
-mod.version = "1.0.2"
+mod.version = "1.0.3"
 mod.description = "A small weapon and cooldown indicator above your crosshair."
 mod.author = "LOY091"
 mod.license = "MIT"

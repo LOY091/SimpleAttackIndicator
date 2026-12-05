@@ -33,7 +33,7 @@ Build every supported Minecraft version and collect the release jars:
 ./gradlew buildAndCollectAll
 ```
 
-Release and source jars are written to `build/libs/1.0.2/`.
+Release and source jars are written to `build/libs/1.0.3/`.
 
 Build one specific version:
 
