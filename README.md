@@ -69,4 +69,4 @@ The source uses Stonecutter's `//?` conditions and replacements for compatibilit
 
 MIT. See [LICENSE](LICENSE).
 
-Note : AI was used in help of implementing the universal .jar
+Note : AI was used in help of implementing the universal .jar and writing READ.md
