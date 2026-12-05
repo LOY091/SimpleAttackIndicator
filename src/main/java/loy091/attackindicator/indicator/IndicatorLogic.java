@@ -10,10 +10,18 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+//? if <26.3 {
 import net.minecraft.world.item.AxeItem;
+//?}
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.MaceItem;
+//?}
+//? if <1.21.5 {
 import net.minecraft.world.item.SwordItem;
+//?} else {
+/*import net.minecraft.tags.ItemTags;
+*///?}
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import loy091.attackindicator.config.AttackIndicatorConfig;
@@ -100,9 +108,19 @@ public class IndicatorLogic {
     }
 
     private static WeaponCategory classifyHeldItem(ItemStack stack) {
+        //? if <1.21.5 {
         if (stack.getItem() instanceof SwordItem) return WeaponCategory.SWORD;
+        //?} else {
+        /*if (stack.is(ItemTags.SWORDS)) return WeaponCategory.SWORD;
+        *///?}
+        //? if >=1.21 {
         if (stack.getItem() instanceof MaceItem) return WeaponCategory.MACE;
+        //?}
+        //? if <26.3 {
         if (stack.getItem() instanceof AxeItem) return WeaponCategory.AXE;
+        //?} else {
+        /*if (stack.is(ItemTags.AXES)) return WeaponCategory.AXE;
+        *///?}
         return WeaponCategory.NONE;
     }
 
@@ -131,9 +149,17 @@ public class IndicatorLogic {
         if (!(target instanceof EntityHitResult entityHit)) return null;
         if (!(entityHit.getEntity() instanceof LivingEntity living) || !living.isAlive()) return null;
 
-        double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        double reach = getEntityInteractionReach(player);
         double distance = player.getEyePosition().distanceTo(living.position());
 
         return distance <= reach ? living : null;
+    }
+
+    private static double getEntityInteractionReach(LocalPlayer player) {
+        //? if >=1.20.5 {
+        return player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        //?} else {
+        /*return 3.0;
+        *///?}
     }
 }

@@ -1,9 +1,25 @@
 package loy091.attackindicator.render;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.Minecraft;
+//? if >=1.21 {
+import net.minecraft.client.DeltaTracker;
+//?}
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+//? if <1.21.4 {
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.Minecraft;
+//?} elif <1.21.6 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
+*///?} else {
+/*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+*///?}
+//? if >=1.21.6 {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?} elif >=1.21.2 {
+/*import net.minecraft.client.renderer.RenderType;
+*///?}
 
 import loy091.attackindicator.SimpleAttackIndicator;
 import loy091.attackindicator.indicator.IndicatorClientState;
@@ -27,26 +43,52 @@ public class IndicatorHudRenderer {
 
     // Shield-warning badge (axe only) — drawn to the right of the main icon
     private static final int BADGE_SIZE = 8;
-    private static final int BADGE_X_GAP = 4; // horizontal gap from main icon's right edge
+    private static final int BADGE_X_GAP = 4;
     private static final ResourceLocation SHIELD_WARNING_BLANK_TEXTURE =
             SimpleAttackIndicator.id("textures/gui/shield_warning_blank.png");
     private static final ResourceLocation SHIELD_WARNING_READY_TEXTURE =
             SimpleAttackIndicator.id("textures/gui/shield_warning_ready.png");
 
     public static void register() {
+        //? if <1.21.4 {
         HudRenderCallback.EVENT.register(IndicatorHudRenderer::render);
+        //?} elif <1.21.6 {
+        /*HudLayerRegistrationCallback.EVENT.register(drawer -> drawer.attachLayerAfter(
+                IdentifiedLayer.CROSSHAIR,
+                SimpleAttackIndicator.id("indicator"),
+                IndicatorHudRenderer::render
+        ));
+        *///?} else {
+        /*HudElementRegistry.attachElementAfter(
+                VanillaHudElements.CROSSHAIR,
+                SimpleAttackIndicator.id("indicator"),
+                IndicatorHudRenderer::render
+        );
+        *///?}
     }
 
-    private static void render(GuiGraphics context, net.minecraft.client.DeltaTracker tickCounter) {
+    //? if <1.21 {
+    /*private static void render(GuiGraphics context, float tickDelta) {
+        renderFrame(context);
+    }
+    *///?} else {
+    private static void render(GuiGraphics context, DeltaTracker tickCounter) {
+        renderFrame(context);
+    }
+    //?}
+
+    private static void renderFrame(GuiGraphics context) {
+        //? if <1.21.4 {
+        if (Minecraft.getInstance().options.hideGui) return;
+        //?}
         IndicatorState state = IndicatorClientState.get();
         if (!state.isVisible()) return;
 
         ResourceLocation texture = pickTexture(state);
         if (texture == null) return;
 
-        Minecraft client = Minecraft.getInstance();
-        int screenWidth = client.getWindow().getGuiScaledWidth();
-        int screenHeight = client.getWindow().getGuiScaledHeight();
+        int screenWidth = context.guiWidth();
+        int screenHeight = context.guiHeight();
         int centerX = screenWidth / 2;
         int centerY = screenHeight / 2;
 
@@ -89,17 +131,16 @@ public class IndicatorHudRenderer {
     }
 
     private static void drawScaledIcon(GuiGraphics context, ResourceLocation texture, int x, int y, int size) {
-        float scale = (float) size / (float) TEXTURE_RESOLUTION;
-
-        context.pose().pushPose();
-        context.pose().translate(x, y, 0);
-        context.pose().scale(scale, scale, 1f);
-
-        // Drawn at (0,0) in LOCAL space since translate() already moved us to (x,y);
-        // width/height here match the FULL texture resolution, so nothing gets cropped.
-        context.blit(texture, 0, 0, 0, 0, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
-
-        context.pose().popPose();
+        //? if <1.21.2 {
+        context.blit(texture, x, y, size, size, 0, 0,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        //?} elif <1.21.6 {
+        /*context.blit(RenderType::guiTextured, texture, x, y, 0, 0, size, size,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        *///?} else {
+        /*context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, size, size,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        *///?}
     }
 
     private static void drawCooldownBar(GuiGraphics context, IndicatorState state, int centerX, int centerY) {

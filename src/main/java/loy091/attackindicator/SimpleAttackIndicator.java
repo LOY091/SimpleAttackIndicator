@@ -6,16 +6,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class SimpleAttackIndicator implements ModInitializer {
-	public static final String MOD_ID = "attackindicator";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final String MOD_ID = "attackindicator";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// ADD THIS METHOD:
-	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
-	}
+    public static ResourceLocation id(String path) {
+        //? if >=1.21 {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        //?} else {
+        /*return new ResourceLocation(MOD_ID, path);
+        *///?}
+    }
 
-	@Override
-	public void onInitialize() {
-		LOGGER.info("Simple Attack Indicator initialized!");
-	}
+    @Override
+    public void onInitialize() {
+        LOGGER.info("Simple Attack Indicator initialized!");
+    }
 }

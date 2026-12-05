@@ -9,6 +9,7 @@ import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import loy091.attackindicator.config.AttackIndicatorConfig;
 import loy091.attackindicator.indicator.IndicatorClientState;
 import loy091.attackindicator.indicator.IndicatorLogic;
+import loy091.attackindicator.indicator.IndicatorState;
 import loy091.attackindicator.render.IndicatorHudRenderer;
 
 public class SimpleAttackIndicatorClient implements ClientModInitializer {
@@ -19,9 +20,9 @@ public class SimpleAttackIndicatorClient implements ClientModInitializer {
         SimpleAttackIndicator.LOGGER.info("[AttackIndicator] Client initialized.");
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player != null) {
-                IndicatorClientState.set(IndicatorLogic.compute(client.player));
-            }
+            IndicatorClientState.set(client.player == null
+                    ? IndicatorState.HIDDEN
+                    : IndicatorLogic.compute(client.player));
         });
 
         IndicatorHudRenderer.register();
