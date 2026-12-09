@@ -7,9 +7,15 @@ import java.util.Random;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+//? if >=1.21.11 {
+/*import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.AttackRange;
+*///?}
+//? if <1.21.9 {
 import net.minecraft.world.effect.MobEffects;
+//?}
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 //? if <26.3 {
 import net.minecraft.world.item.AxeItem;
 //?}
@@ -23,18 +29,22 @@ import net.minecraft.world.item.SwordItem;
 /*import net.minecraft.tags.ItemTags;
 *///?}
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import loy091.attackindicator.config.AttackIndicatorConfig;
 
 public class IndicatorLogic {
 
-    // Tracks which weapon category was held last tick, so RANDOM mode knows when
-    // the player has just switched INTO a category (vs. still holding the same one).
+    // Keep a RANDOM icon stable while the player holds the same category.
     private static WeaponCategory lastCategory = WeaponCategory.NONE;
     private static final Map<WeaponCategory, WeaponMaterial> randomMaterialCache = new EnumMap<>(WeaponCategory.class);
     private static final Random RANDOM = new Random();
 
-    public static IndicatorState compute(LocalPlayer player) {
+    public static IndicatorState compute(Minecraft client) {
+        LocalPlayer player = client.player;
+        if (player == null || !player.isAlive() || player.isSpectator() || client.getCameraEntity() != player) {
+            lastCategory = WeaponCategory.NONE;
+            return IndicatorState.HIDDEN;
+        }
+
         ItemStack heldStack = player.getMainHandItem();
         WeaponCategory category = classifyHeldItem(heldStack);
 
@@ -47,26 +57,23 @@ public class IndicatorLogic {
 
         WeaponMaterial material = resolveMaterial(category, heldStack, justSwitchedIntoCategory);
 
-        LivingEntity target = getValidTargetInRange(player);
+        // Player.attack samples the strength at half a tick, regardless of render time.
+        float cooldown = player.getAttackStrengthScale(0.5f);
+        LivingEntity target = getAttackTarget(client, player, heldStack);
         if (target == null) {
-            return new IndicatorState(category, 0f, false, ShieldWarningState.HIDDEN, material);
+            return new IndicatorState(category, cooldown, false, false, ShieldWarningState.HIDDEN, material);
         }
 
-        float cooldown = player.getAttackStrengthScale(0.5f);
-
+        boolean critical = cooldown > 0.9f && isCriticalHitPossible(player);
         boolean specialReady = switch (category) {
-            case SWORD, AXE -> cooldown >= 0.9f && isCriticalHitPossible(player);
-            case MACE -> isMaceSmashPossible(player); // cooldown-independent — matches vanilla mace behavior
-            case NONE -> false;
+            case SWORD, AXE -> critical;
+            //? if >=1.21 {
+            case MACE -> MaceItem.canSmashAttack(player);
+            //?}
+            default -> false;
         };
-
-        float displayedFill = specialReady ? 1.0f : cooldown;
-
-        ShieldWarningState shieldWarning = category == WeaponCategory.AXE
-                ? computeShieldWarning(target, cooldown)
-                : ShieldWarningState.HIDDEN;
-
-        return new IndicatorState(category, displayedFill, specialReady, shieldWarning, material);
+        ShieldBlock shield = ShieldBlock.predict(player, target, category, cooldown, critical);
+        return new IndicatorState(category, cooldown, true, specialReady && !shield.stopsHit(), shield.warning(), material);
     }
 
     /**
@@ -100,13 +107,6 @@ public class IndicatorLogic {
         };
     }
 
-    private static ShieldWarningState computeShieldWarning(LivingEntity target, float cooldown) {
-        if (!target.isBlocking()) {
-            return ShieldWarningState.HIDDEN;
-        }
-        return cooldown >= 1.0f ? ShieldWarningState.READY : ShieldWarningState.BLANK;
-    }
-
     private static WeaponCategory classifyHeldItem(ItemStack stack) {
         //? if <1.21.5 {
         if (stack.getItem() instanceof SwordItem) return WeaponCategory.SWORD;
@@ -130,36 +130,37 @@ public class IndicatorLogic {
                 && !player.onClimbable()
                 && !player.isInWater()
                 && !player.isSprinting()
+                //? if >=1.21.9 {
+                /*&& !player.isMobilityRestricted()
+                *///?} else {
                 && !player.hasEffect(MobEffects.BLINDNESS)
-                && player.getVehicle() == null;
+                //?}
+                && !player.isPassenger();
     }
 
-    private static boolean isMaceSmashPossible(LocalPlayer player) {
-        return player.fallDistance > 1.5f
-                && !player.onGround()
-                && !player.onClimbable()
-                && !player.isFallFlying()
-                && player.getVehicle() == null;
-    }
+    private static LivingEntity getAttackTarget(Minecraft client, LocalPlayer player, ItemStack stack) {
+        // The game's pick already clips against blocks and uses the reachable part of the hitbox.
+        if (!(client.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) {
+            return null;
+        }
+        if (client.missTime > 0 || player.isHandsBusy() || player.isUsingItem()
+                || !stack.isItemEnabled(player.level().enabledFeatures())) {
+            return null;
+        }
+        if (!target.isAlive() || !target.isAttackable() || target.isSpectator()
+                || (target.isInvulnerable() && !player.isCreative())) {
+            return null;
+        }
+        if (target instanceof Player other && (other.isCreative() || !player.canHarmPlayer(other))) {
+            return null;
+        }
 
-    private static LivingEntity getValidTargetInRange(LocalPlayer player) {
-        Minecraft client = Minecraft.getInstance();
-        HitResult target = client.hitResult;
-
-        if (!(target instanceof EntityHitResult entityHit)) return null;
-        if (!(entityHit.getEntity() instanceof LivingEntity living) || !living.isAlive()) return null;
-
-        double reach = getEntityInteractionReach(player);
-        double distance = player.getEyePosition().distanceTo(living.position());
-
-        return distance <= reach ? living : null;
-    }
-
-    private static double getEntityInteractionReach(LocalPlayer player) {
-        //? if >=1.20.5 {
-        return player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
-        //?} else {
-        /*return 3.0;
+        //? if >=1.21.11 {
+        /*AttackRange range = stack.get(DataComponents.ATTACK_RANGE);
+        if (player.cannotAttackWithItem(stack, 0) || (range != null && !range.isInRange(player, hit.getLocation()))) {
+            return null;
+        }
         *///?}
+        return target;
     }
 }

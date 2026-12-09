@@ -4,10 +4,10 @@ package loy091.attackindicator.render;
 import net.minecraft.client.DeltaTracker;
 //?}
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 //? if <1.21.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.Minecraft;
 //?} elif <1.21.6 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 *///?}
 
 import loy091.attackindicator.SimpleAttackIndicator;
-import loy091.attackindicator.indicator.IndicatorClientState;
+import loy091.attackindicator.indicator.IndicatorLogic;
 import loy091.attackindicator.indicator.IndicatorState;
 import loy091.attackindicator.indicator.ShieldWarningState;
 
@@ -78,10 +78,11 @@ public class IndicatorHudRenderer {
     //?}
 
     private static void renderFrame(GuiGraphics context) {
+        Minecraft client = Minecraft.getInstance();
         //? if <1.21.4 {
-        if (Minecraft.getInstance().options.hideGui) return;
+        if (client.options.hideGui) return;
         //?}
-        IndicatorState state = IndicatorClientState.get();
+        IndicatorState state = IndicatorLogic.compute(client);
         if (!state.isVisible()) return;
 
         ResourceLocation texture = pickTexture(state);
@@ -149,7 +150,7 @@ public class IndicatorHudRenderer {
 
         context.fill(barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_BG_COLOR);
 
-        int filledWidth = Math.round(BAR_WIDTH * Math.min(1.0f, Math.max(0.0f, state.fillProgress())));
+        int filledWidth = (int) (BAR_WIDTH * state.cooldown());
         if (filledWidth <= 0) return;
 
         int color = state.specialReady() ? BAR_SPECIAL_COLOR : BAR_FILL_COLOR;
@@ -161,22 +162,18 @@ public class IndicatorHudRenderer {
             case SWORD -> "sword";
             case MACE -> "mace";
             case AXE -> "axe";
-            case NONE -> null;
+            default -> null;
         };
         if (weaponName == null) return null;
 
-        int stage = fillProgressToStage(state.fillProgress());
+        int stage = 0;
+        if (state.hasTarget()) {
+            stage = state.specialReady() ? 3 : (int) (3 * state.cooldown());
+        }
 
         // Mace has no material folder (material is null); sword/axe live under textures/gui/{material}/
         String materialFolder = state.material() != null ? state.material().textureFolder() + "/" : "";
 
         return SimpleAttackIndicator.id("textures/gui/" + materialFolder + weaponName + "_stage_" + stage + ".png");
-    }
-
-    private static int fillProgressToStage(float progress) {
-        if (progress >= 1.0f) return 3;
-        if (progress >= 0.66f) return 2;
-        if (progress >= 0.33f) return 1;
-        return 0;
     }
 }

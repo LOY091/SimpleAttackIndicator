@@ -24,7 +24,7 @@ The mace indicator is available on Minecraft 1.21 and newer.
 - [Cloth Config API](https://modrinth.com/mod/cloth-config)
 - [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds the in-game configuration screen.
 
-Place `attackindicator-1.0.3-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
+Place `attackindicator-1.0.4-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
 
 ## Building
 
@@ -36,9 +36,9 @@ Build the installable JAR for all supported Minecraft versions.
 ./gradlew buildUniversalJar
 ```
 
-The output is `build/libs/attackindicator-1.0.3-universal.jar`. Fabric Loader selects the matching build from the JAR.
+The output is `build/libs/attackindicator-1.0.4-universal.jar`. Fabric Loader selects the matching build from the JAR.
 
-Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.3/`.
+Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.4/`.
 
 Build one specific version:
 
