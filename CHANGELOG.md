@@ -16,3 +16,4 @@
 ### Fixed
 
 - The mace now shakes as soon as your fall qualifies for a smash, even during cooldown or before you aim at a target. The yellow outline still requires a hittable target.
+> AI was used in implementing support for 26.4, and fixing the mace shakes.
