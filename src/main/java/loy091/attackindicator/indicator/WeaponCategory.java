@@ -4,5 +4,6 @@ public enum WeaponCategory {
     NONE,
     SWORD,
     MACE,
-    AXE
+    AXE,
+    SPEAR
 }

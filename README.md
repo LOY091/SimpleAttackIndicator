@@ -17,6 +17,8 @@ The universal Fabric JAR supports every stable Minecraft release from **1.20.1 t
 
 The mace indicator is available on Minecraft 1.21 and newer.
 
+The spear indicator is available on Minecraft 1.21.11 and newer. The bar fills until a jab can be used. During a held charge, it fills through windup and drains through the damage window. The icon highlights when a jab or charge can deal damage to a target along the spear's path, based on the client state.
+
 ## Runtime dependencies
 
 - [Fabric Loader](https://fabricmc.net/use/installer/)
@@ -24,7 +26,9 @@ The mace indicator is available on Minecraft 1.21 and newer.
 - [Cloth Config API](https://modrinth.com/mod/cloth-config)
 - [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds the in-game configuration screen.
 
-Place `attackindicator-1.0.4-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
+Place `attackindicator-1.0.5-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
+
+For Lunar Client, use a Fabric profile. If the launcher offers only older releases, add the JAR through that profile's Mods tab. Lunar's download browser uses the selected storefront's release listing. When uploading the universal JAR to Modrinth or CurseForge, select Fabric and include every supported Minecraft version listed above, including 26.2.
 
 ## Building
 
@@ -36,9 +40,9 @@ Build the installable JAR for all supported Minecraft versions.
 ./gradlew buildUniversalJar
 ```
 
-The output is `build/libs/attackindicator-1.0.4-universal.jar`. Fabric Loader selects the matching build from the JAR.
+The output is `build/libs/attackindicator-1.0.5-universal.jar`. Fabric Loader selects the matching build from the JAR.
 
-Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.4/`.
+Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.5/`.
 
 Build one specific version:
 

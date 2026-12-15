@@ -47,6 +47,12 @@ public class IndicatorLogic {
 
         ItemStack heldStack = player.getMainHandItem();
         WeaponCategory category = classifyHeldItem(heldStack);
+        //? if >=1.21.11 {
+        /*if (player.isUsingItem() && SpearIndicator.isChargingSpear(player.getUseItem())) {
+            lastCategory = WeaponCategory.SPEAR;
+            return SpearIndicator.charge(player, player.getUseItem());
+        }
+        *///?}
 
         boolean justSwitchedIntoCategory = category != lastCategory;
         lastCategory = category;
@@ -55,13 +61,19 @@ public class IndicatorLogic {
             return IndicatorState.HIDDEN;
         }
 
+        //? if >=1.21.11 {
+        /*if (category == WeaponCategory.SPEAR) {
+            return SpearIndicator.jab(client, player, heldStack);
+        }
+        *///?}
         WeaponMaterial material = resolveMaterial(category, heldStack, justSwitchedIntoCategory);
+        String materialFolder = material == null ? "" : material.textureFolder();
 
         // Player.attack samples the strength at half a tick, regardless of render time.
         float cooldown = player.getAttackStrengthScale(0.5f);
         LivingEntity target = getAttackTarget(client, player, heldStack);
         if (target == null) {
-            return new IndicatorState(category, cooldown, false, false, ShieldWarningState.HIDDEN, material);
+            return new IndicatorState(category, cooldown, 0, false, ShieldWarningState.HIDDEN, materialFolder);
         }
 
         boolean critical = cooldown > 0.9f && isCriticalHitPossible(player);
@@ -73,7 +85,9 @@ public class IndicatorLogic {
             default -> false;
         };
         ShieldBlock shield = ShieldBlock.predict(player, target, category, cooldown, critical);
-        return new IndicatorState(category, cooldown, true, specialReady && !shield.stopsHit(), shield.warning(), material);
+        specialReady = specialReady && !shield.stopsHit();
+        int iconStage = specialReady ? 3 : (int) (3 * cooldown);
+        return new IndicatorState(category, cooldown, iconStage, specialReady, shield.warning(), materialFolder);
     }
 
     /**
@@ -108,6 +122,9 @@ public class IndicatorLogic {
     }
 
     private static WeaponCategory classifyHeldItem(ItemStack stack) {
+        //? if >=1.21.11 {
+        /*if (stack.is(ItemTags.SPEARS)) return WeaponCategory.SPEAR;
+        *///?}
         //? if <1.21.5 {
         if (stack.getItem() instanceof SwordItem) return WeaponCategory.SWORD;
         //?} else {
@@ -137,6 +154,16 @@ public class IndicatorLogic {
                 //?}
                 && !player.isPassenger();
     }
+
+    //? if >=26.1 {
+    /*static AttackRange spearRange(LocalPlayer player, ItemStack stack) {
+        return player.getAttackRangeWith(stack);
+    }
+    *///?} elif >=1.21.11 {
+    /*static AttackRange spearRange(LocalPlayer player, ItemStack stack) {
+        return player.entityAttackRange();
+    }
+    *///?}
 
     private static LivingEntity getAttackTarget(Minecraft client, LocalPlayer player, ItemStack stack) {
         // The game's pick already clips against blocks and uses the reachable part of the hitbox.

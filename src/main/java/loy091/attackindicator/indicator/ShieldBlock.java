@@ -4,6 +4,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.21.11 {
+/*import net.minecraft.world.item.ItemStack;
+*///?}
 //? if >=1.21.5 {
 /*import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.DamageTypeTags;
@@ -24,13 +27,8 @@ record ShieldBlock(boolean stopsHit, ShieldWarningState warning) {
         /*BlocksAttacks blocking = target.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
         if (blocking == null) return NONE;
         *///?}
-        //? if >=26.1 {
-        /*boolean bypassed = blocking.bypassedBy().map(types -> types.contains(source.typeHolder())).orElse(false);
-        *///?} elif >=1.21.5 {
-        /*boolean bypassed = blocking.bypassedBy().map(source::is).orElse(false);
-        *///?}
         //? if >=1.21.5 {
-        /*if (bypassed) return new ShieldBlock(false, warning);
+        /*if (bypasses(blocking, source)) return new ShieldBlock(false, warning);
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2f + cooldown * cooldown * 0.8f);
         damage += player.getWeaponItem().getItem().getAttackDamageBonus(target, damage, source);
         if (critical) damage *= 1.5f;
@@ -59,6 +57,37 @@ record ShieldBlock(boolean stopsHit, ShieldWarningState warning) {
         Vec3 towardAttacker = origin.subtract(target.position()).multiply(1.0, 0.0, 1.0).normalize();
         Vec3 facing = target.calculateViewVector(0.0f, target.getYHeadRot());
         return Math.acos(towardAttacker.dot(facing));
+    }
+    *///?}
+
+    //? if >=1.21.11 {
+    /*static boolean stopsSpearDamage(LocalPlayer player, ItemStack spear, LivingEntity target, float damage) {
+        if (damage <= 0.0f) return true;
+        if (!target.isBlocking()) return false;
+        BlocksAttacks blocking = target.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
+        if (blocking == null) return false;
+        DamageSource source = spearSource(player, spear);
+        return !bypasses(blocking, source) && blocking.resolveBlockedDamage(source, damage, incomingAngle(target, source)) >= damage;
+    }
+    *///?}
+
+    //? if >=26.1 {
+    /*private static boolean bypasses(BlocksAttacks blocking, DamageSource source) {
+        return blocking.bypassedBy().map(types -> types.contains(source.typeHolder())).orElse(false);
+    }
+    *///?} elif >=1.21.5 {
+    /*private static boolean bypasses(BlocksAttacks blocking, DamageSource source) {
+        return blocking.bypassedBy().map(source::is).orElse(false);
+    }
+    *///?}
+
+    //? if >=26.2 {
+    /*private static DamageSource spearSource(LocalPlayer player, ItemStack spear) {
+        return spear.getDamageSource(player);
+    }
+    *///?} elif >=1.21.11 {
+    /*private static DamageSource spearSource(LocalPlayer player, ItemStack spear) {
+        return spear.getDamageSource(player, () -> player.damageSources().mobAttack(player));
     }
     *///?}
 

@@ -1,11 +1,13 @@
 package loy091.attackindicator.indicator;
 
+import java.util.Locale;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 public enum WeaponMaterial {
-    WOOD, STONE, IRON, GOLD, DIAMOND, NETHERITE;
+    WOOD, STONE, IRON, GOLD, DIAMOND, NETHERITE, COPPER;
 
     /**
      * Derives material tier from a vanilla weapon's registry id (e.g. "minecraft:golden_sword" -> GOLD).
@@ -20,6 +22,7 @@ public enum WeaponMaterial {
 
         if (path.startsWith("wooden_")) return WOOD;
         if (path.startsWith("stone_")) return STONE;
+        if (path.startsWith("copper_")) return COPPER;
         if (path.startsWith("iron_")) return IRON;
         if (path.startsWith("golden_")) return GOLD;
         if (path.startsWith("diamond_")) return DIAMOND;
@@ -30,6 +33,6 @@ public enum WeaponMaterial {
 
     /** Lowercase enum name doubles as the texture subfolder, e.g. textures/gui/diamond/ */
     public String textureFolder() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 }

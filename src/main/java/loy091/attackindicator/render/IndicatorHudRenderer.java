@@ -150,8 +150,9 @@ public class IndicatorHudRenderer {
 
         context.fill(barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT, BAR_BG_COLOR);
 
-        int filledWidth = (int) (BAR_WIDTH * state.cooldown());
-        if (filledWidth <= 0) return;
+        if (state.barProgress() <= 0) return;
+        // Keep the last pixel visible through the final active tick of a spear charge.
+        int filledWidth = Math.max(1, (int) (BAR_WIDTH * state.barProgress()));
 
         int color = state.specialReady() ? BAR_SPECIAL_COLOR : BAR_FILL_COLOR;
         context.fill(barX, barY, barX + filledWidth, barY + BAR_HEIGHT, color);
@@ -162,18 +163,13 @@ public class IndicatorHudRenderer {
             case SWORD -> "sword";
             case MACE -> "mace";
             case AXE -> "axe";
-            default -> null;
+            case SPEAR -> "spear";
+            case NONE -> null;
         };
         if (weaponName == null) return null;
 
-        int stage = 0;
-        if (state.hasTarget()) {
-            stage = state.specialReady() ? 3 : (int) (3 * state.cooldown());
-        }
+        String materialPath = state.materialFolder().isEmpty() ? "" : state.materialFolder() + "/";
 
-        // Mace has no material folder (material is null); sword/axe live under textures/gui/{material}/
-        String materialFolder = state.material() != null ? state.material().textureFolder() + "/" : "";
-
-        return SimpleAttackIndicator.id("textures/gui/" + materialFolder + weaponName + "_stage_" + stage + ".png");
+        return SimpleAttackIndicator.id("textures/gui/" + materialPath + weaponName + "_stage_" + state.iconStage() + ".png");
     }
 }
