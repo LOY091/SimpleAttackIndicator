@@ -32,7 +32,7 @@ record ShieldBlock(boolean stopsHit, ShieldWarningState warning) {
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2f + cooldown * cooldown * 0.8f);
         damage += player.getWeaponItem().getItem().getAttackDamageBonus(target, damage, source);
         if (critical) damage *= 1.5f;
-        float blocked = blocking.resolveBlockedDamage(source, damage, incomingAngle(target, source));
+        float blocked = blockedDamage(blocking, source, damage, incomingAngle(target, source));
         boolean stopsHit = damage > 0.0f && blocked >= damage;
         boolean canDisable = damage > 0.0f && !source.is(DamageTypeTags.IS_PROJECTILE)
                 && Math.round(player.getSecondsToDisableBlocking() * blocking.disableCooldownScale() * 20.0f) > 0;
@@ -49,6 +49,16 @@ record ShieldBlock(boolean stopsHit, ShieldWarningState warning) {
         }
         return new ShieldBlock(stopsHit, warning);
     }
+
+    //? if >=26.4 {
+    /*private static float blockedDamage(BlocksAttacks blocking, DamageSource source, float damage, double angle) {
+        return blocking.resolveBlockedDamage(source, damage, angle).orElse(0.0f);
+    }
+    *///?} elif >=1.21.5 {
+    /*private static float blockedDamage(BlocksAttacks blocking, DamageSource source, float damage, double angle) {
+        return blocking.resolveBlockedDamage(source, damage, angle);
+    }
+    *///?}
 
     //? if >=1.21.5 {
     /*private static double incomingAngle(LivingEntity target, DamageSource source) {
@@ -67,7 +77,7 @@ record ShieldBlock(boolean stopsHit, ShieldWarningState warning) {
         BlocksAttacks blocking = target.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
         if (blocking == null) return false;
         DamageSource source = spearSource(player, spear);
-        return !bypasses(blocking, source) && blocking.resolveBlockedDamage(source, damage, incomingAngle(target, source)) >= damage;
+        return !bypasses(blocking, source) && blockedDamage(blocking, source, damage, incomingAngle(target, source)) >= damage;
     }
     *///?}
 

@@ -1,0 +1,18 @@
+# SimpleAttackIndicator changelog
+
+## 2.0.0
+
+### Added
+
+- Support for Minecraft Java Edition 26.4.
+
+### Changed
+
+- Weapon icons now fill as the attack cooldown recovers, even when you aim away from a target. A full icon means the cooldown is complete.
+- A yellow outline shows when a fully charged hit or a special attack can land on a target. The cooldown bar stays white.
+- Sword and axe icons can shake and show a yellow outline for a critical hit before the cooldown finishes.
+- A ready spear jab gets a steady yellow outline. When you hold right-click, the spear shakes only when the charge can deal damage. The icon tracks jab cooldown while the bar shows charge timing.
+
+### Fixed
+
+- The mace now shakes as soon as your fall qualifies for a smash, even during cooldown or before you aim at a target. The yellow outline still requires a hittable target.

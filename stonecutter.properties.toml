@@ -3,14 +3,14 @@
 mod.id = "attackindicator"
 mod.name = "SimpleAttackIndicator"
 mod.group = "loy091.attackindicator"
-mod.version = "1.0.5"
+mod.version = "2.0.0"
 mod.description = "A small weapon and cooldown indicator above your crosshair."
 mod.author = "LOY091"
 mod.license = "MIT"
 
 deps.fabric_loader = "0.20.1"
 mod.loader_compat = ">=0.16.10"
-loomx.loom_version = "1.19.4"
+loomx.loom_version = "1.19.7"
 
 ["1.20.1"]
 mod.mc_compat = "1.20.1"
@@ -154,3 +154,10 @@ mod.loader_compat = ">=0.19.5"
 deps.fabric_api = "0.169.0+26.3"
 deps.cloth_config = "26.3.161"
 deps.mod_menu = "21.0.2"
+
+["26.4"]
+mod.mc_compat = "26.4"
+mod.loader_compat = ">=0.20.1"
+deps.fabric_api = "0.169.4+26.4"
+deps.cloth_config = "26.4.162"
+deps.mod_menu = "22.0.0-rc.1"

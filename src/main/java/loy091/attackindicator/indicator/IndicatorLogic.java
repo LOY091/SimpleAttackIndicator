@@ -71,23 +71,27 @@ public class IndicatorLogic {
 
         // Player.attack samples the strength at half a tick, regardless of render time.
         float cooldown = player.getAttackStrengthScale(0.5f);
+        boolean maceSmashReady = false;
+        //? if >=1.21 {
+        maceSmashReady = category == WeaponCategory.MACE && !player.onGround() && MaceItem.canSmashAttack(player);
+        //?}
         LivingEntity target = getAttackTarget(client, player, heldStack);
         if (target == null) {
-            return new IndicatorState(category, cooldown, 0, false, ShieldWarningState.HIDDEN, materialFolder);
+            return new IndicatorState(category, cooldown, cooldown, false, maceSmashReady,
+                    ShieldWarningState.HIDDEN, materialFolder);
         }
 
         boolean critical = cooldown > 0.9f && isCriticalHitPossible(player);
         boolean specialReady = switch (category) {
             case SWORD, AXE -> critical;
-            //? if >=1.21 {
-            case MACE -> MaceItem.canSmashAttack(player);
-            //?}
+            case MACE -> maceSmashReady;
             default -> false;
         };
         ShieldBlock shield = ShieldBlock.predict(player, target, category, cooldown, critical);
-        specialReady = specialReady && !shield.stopsHit();
-        int iconStage = specialReady ? 3 : (int) (3 * cooldown);
-        return new IndicatorState(category, cooldown, iconStage, specialReady, shield.warning(), materialFolder);
+        boolean hitReady = !shield.stopsHit() && (cooldown >= 1.0f || specialReady);
+        boolean shakeIcon = maceSmashReady || (hitReady && specialReady);
+        return new IndicatorState(category, cooldown, cooldown, hitReady, shakeIcon,
+                shield.warning(), materialFolder);
     }
 
     /**

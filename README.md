@@ -7,17 +7,19 @@ A client-side Fabric mod that shows a small weapon icon and attack cooldown indi
 
 ## Supported Minecraft versions
 
-The universal Fabric JAR supports every stable Minecraft release from **1.20.1 through 26.3**.
+The universal Fabric JAR supports the Minecraft versions listed below, through **26.4**.
 
 | Java | Minecraft releases |
 | --- | --- |
 | 17 | 1.20.1, 1.20.2, 1.20.3, 1.20.4 |
 | 21 | 1.20.5, 1.20.6, 1.21–1.21.11 |
-| 25 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 |
+| 25 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 |
 
-The mace indicator is available on Minecraft 1.21 and newer.
+The mace indicator is available on Minecraft 1.21 and newer. The icon shakes when your fall qualifies for a smash.
 
-The spear indicator is available on Minecraft 1.21.11 and newer. The bar fills until a jab can be used. During a held charge, it fills through windup and drains through the damage window. The icon highlights when a jab or charge can deal damage to a target along the spear's path, based on the client state.
+Weapon icons fill as the attack cooldown recovers. A yellow outline shows when a fully charged hit or a special attack can land on a target.
+
+The spear indicator is available on Minecraft 1.21.11 and newer. The bar fills until a jab can be used. During a held charge, it fills through windup and drains through the damage window. Both jabs and held charges show a yellow outline when ready to hit. Only held charges shake the spear icon.
 
 ## Runtime dependencies
 
@@ -26,7 +28,7 @@ The spear indicator is available on Minecraft 1.21.11 and newer. The bar fills u
 - [Cloth Config API](https://modrinth.com/mod/cloth-config)
 - [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds the in-game configuration screen.
 
-Place `attackindicator-1.0.5-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
+Place `attackindicator-2.0.0-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
 
 For Lunar Client, use a Fabric profile. If the launcher offers only older releases, add the JAR through that profile's Mods tab. Lunar's download browser uses the selected storefront's release listing. When uploading the universal JAR to Modrinth or CurseForge, select Fabric and include every supported Minecraft version listed above, including 26.2.
 
@@ -40,9 +42,9 @@ Build the installable JAR for all supported Minecraft versions.
 ./gradlew buildUniversalJar
 ```
 
-The output is `build/libs/attackindicator-1.0.5-universal.jar`. Fabric Loader selects the matching build from the JAR.
+The output is `build/libs/attackindicator-2.0.0-universal.jar`. Fabric Loader selects the matching build from the JAR.
 
-Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/1.0.5/`.
+Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/2.0.0/`.
 
 Build one specific version:
 

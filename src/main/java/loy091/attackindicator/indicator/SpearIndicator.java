@@ -28,36 +28,41 @@ final class SpearIndicator {
     }
 
     static IndicatorState jab(Minecraft client, LocalPlayer player, ItemStack spear) {
-        float minimumCharge = spear.getOrDefault(DataComponents.MINIMUM_ATTACK_CHARGE, 0.0f);
-        boolean charged = !player.cannotAttackWithItem(spear, 0);
-        float progress = charged ? 1.0f : Math.min(1.0f, player.getAttackStrengthScale(0.0f) / minimumCharge);
-        if (client.missTime > 0 || player.isHandsBusy() || player.isUsingItem()
+        float progress = jabCooldown(player, spear);
+        if (progress < 1.0f || client.missTime > 0 || player.isHandsBusy() || player.isUsingItem()
                 || !spear.isItemEnabled(player.level().enabledFeatures()) || !spear.has(DataComponents.PIERCING_WEAPON)) {
-            return state(spear, progress, 0, false);
+            return state(spear, progress, progress, false, false);
         }
 
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         for (EntityHitResult hit : findHits(player, spear)) {
             LivingEntity target = damageTarget(hit.getEntity());
             if (target != null && !ShieldBlock.stopsSpearDamage(player, spear, target, damage)) {
-                return state(spear, progress, charged ? 3 : Math.min(2, (int) (3 * progress)), charged);
+                return state(spear, progress, progress, true, false);
             }
         }
-        return state(spear, progress, 0, false);
+        return state(spear, progress, progress, false, false);
+    }
+
+    private static float jabCooldown(LocalPlayer player, ItemStack spear) {
+        if (!player.cannotAttackWithItem(spear, 0)) return 1.0f;
+        float minimumCharge = spear.getOrDefault(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0f);
+        return Math.min(Math.nextDown(1.0f), player.getAttackStrengthScale(0.0f) / minimumCharge);
     }
 
     static IndicatorState charge(LocalPlayer player, ItemStack spear) {
         KineticWeapon charge = spear.get(DataComponents.KINETIC_WEAPON);
+        float cooldown = jabCooldown(player, spear);
         int elapsed = player.getTicksUsingItem();
         int delay = charge.delayTicks();
         if (elapsed < delay) {
-            return state(spear, (float) elapsed / delay, 1, false);
+            return state(spear, (float) elapsed / delay, cooldown, false, false);
         }
 
         KineticWeapon.Condition damageCondition = charge.damageConditions().orElse(null);
         int activeTicks = elapsed - delay;
         if (damageCondition == null || activeTicks > damageCondition.maxDurationTicks()) {
-            return state(spear, 0.0f, 0, false);
+            return state(spear, 0.0f, cooldown, false, false);
         }
 
         // The last tick of the damage window is inclusive.
@@ -74,11 +79,11 @@ final class SpearIndicator {
                 float damage = (float) player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
                         + Mth.floor(relativeSpeed * charge.damageMultiplier());
                 if (!ShieldBlock.stopsSpearDamage(player, spear, target, damage)) {
-                    return state(spear, progress, 3, true);
+                    return state(spear, progress, cooldown, true, true);
                 }
             }
         }
-        return state(spear, progress, 2, false);
+        return state(spear, progress, cooldown, false, false);
     }
 
     private static Collection<EntityHitResult> findHits(LocalPlayer player, ItemStack spear) {
@@ -97,10 +102,10 @@ final class SpearIndicator {
         return null;
     }
 
-    private static IndicatorState state(ItemStack spear, float progress, int stage, boolean ready) {
+    private static IndicatorState state(ItemStack spear, float barProgress, float cooldown, boolean ready, boolean shake) {
         WeaponMaterial material = WeaponMaterial.fromItem(spear.getItem());
         String folder = (material == null ? WeaponMaterial.IRON : material).textureFolder();
-        return new IndicatorState(WeaponCategory.SPEAR, progress, stage, ready, ShieldWarningState.HIDDEN, folder);
+        return new IndicatorState(WeaponCategory.SPEAR, barProgress, cooldown, ready, shake, ShieldWarningState.HIDDEN, folder);
     }
 }
 *///?}
