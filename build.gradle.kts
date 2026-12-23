@@ -120,6 +120,9 @@ if (sc.current.parsed >= "1.20.5") {
         neoApi("net.neoforged.fancymodloader:loader:${sc.properties["deps.fml"]}@jar")
         neoApi("net.neoforged:mergetool:2.0.7:api@jar")
         neoApi("net.neoforged:bus:8.0.5@jar")
+        if (sc.current.version == "1.21.1") {
+            neoApi("org.apache.maven:maven-artifact:3.9.9@jar")
+        }
     }
     val neoSources = tasks.register<Sync>("neoForgeSources") {
         from(rootProject.file("src/neoforge/java"))
@@ -132,6 +135,37 @@ if (sc.current.parsed >= "1.20.5") {
             "event" to if (sc.current.parsed >= "26.4") "RenderHudEvent" else "RenderGuiEvent",
             "screen" to if (sc.current.parsed >= "1.21.11") "AutoConfigClient" else "AutoConfig"
         ))
+    }
+    // Compile a separate package per Minecraft version so FML discovers only one @Mod.
+    val packageName = "loy091.attackindicator.mc" + sc.current.version.replace('.', '_')
+    val bundleSources = tasks.register<Sync>("neoBundleSources") {
+        dependsOn("stonecutterGenerate")
+        from(layout.buildDirectory.dir("generated/stonecutter/main/java")) {
+            exclude("**/AttackIndicatorModMenu.java", "**/SimpleAttackIndicatorClient.java", "**/FabricHud.java", "**/mixin/**")
+        }
+        from(neoSources)
+        inputs.property("packageName", packageName)
+        filteringCharset = "UTF-8"
+        filter { line: String ->
+            if (line.startsWith("@Mod(")) "" else line.replace("loy091.attackindicator", packageName)
+        }
+        into(layout.buildDirectory.dir("generated/neoBundle"))
+    }
+    val bundleCompile = tasks.register<JavaCompile>("compileNeoBundle") {
+        source(bundleSources)
+        if (sc.current.version == "1.21.1") {
+            source(rootProject.file("src/bundle/java"))
+        }
+        classpath = neoApi + sourceSets.main.get().compileClasspath
+        destinationDirectory.set(layout.buildDirectory.dir("classes/neoBundle"))
+        // Older FML versions scan every class with a Java 21 bytecode reader.
+        options.release.set(21)
+        options.compilerArgs.add("-proc:none")
+    }
+    tasks.register<Jar>("neoBundleClasses") {
+        archiveClassifier = "neo-classes"
+        destinationDirectory.set(rootProject.layout.buildDirectory.dir("neoBundle"))
+        from(bundleCompile)
     }
     val neoCompile = tasks.register<JavaCompile>("compileNeoForge") {
         source(neoSources)
@@ -148,7 +182,7 @@ if (sc.current.parsed >= "1.20.5") {
             exclude("fabric.mod.json", "**/AttackIndicatorModMenu.class", "**/SimpleAttackIndicatorClient.class", "**/FabricHud.class")
         }
         from(rootProject.file("src/neoforge/resources")) {
-            expand("version" to modVersion, "minecraft" to sc.current.version)
+            expand("version" to modVersion, "minecraft" to sc.current.version, "mixinConfig" to "attackindicator.mixins.json")
         }
     }
 }

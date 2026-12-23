@@ -11,7 +11,7 @@ logoFile="assets/attackindicator/icon.png"
 description="A small weapon and cooldown indicator above your crosshair."
 
 [[mixins]]
-config="attackindicator.mixins.json"
+config="${mixinConfig}"
 
 [[dependencies.attackindicator]]
 modId="minecraft"

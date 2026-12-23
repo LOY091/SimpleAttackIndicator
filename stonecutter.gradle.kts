@@ -40,6 +40,7 @@ tasks.register("buildAndCollectAll") {
 val modId = stonecutter.properties["mod.id"]
 val modVersion = stonecutter.properties["mod.version"]
 val minecraftVersions = stonecutter.versions.map { it.version }
+val neoVersions = stonecutter.versions.filter { it.parsed >= "1.20.5" }.map { it.version }
 val variantJars = minecraftVersions.map { "$modId-$modVersion+mc$it.jar" }
 val variantFiles = variantJars.map { layout.buildDirectory.file("libs/$modVersion/$it") }
 val bundleProperties = mapOf(
@@ -55,7 +56,20 @@ val bundleProperties = mapOf(
 
 tasks.register<Jar>("buildUniversalJar") {
     group = "build"
-    description = "Packages all supported Minecraft builds in one installable Fabric JAR."
+    description = "Packages all supported Fabric and NeoForge builds in one JAR."
+    dependsOn(neoVersions.map { ":$it:neoBundleClasses" }, ":generateGlint")
+    neoVersions.forEach { mc ->
+        from(zipTree(layout.buildDirectory.file("neoBundle/$modId-$modVersion+mc$mc-neo-classes.jar"))) {
+            include("**/*.class")
+        }
+    }
+    from("src/neoforge/resources") {
+        expand("version" to modVersion, "minecraft" to neoVersions.joinToString("],["), "mixinConfig" to "attackindicator.neo.mixins.json")
+    }
+    from("src/main/resources") {
+        include("assets/**")
+    }
+    from(layout.buildDirectory.dir("generated/glint"))
     dependsOn("buildAndCollectAll")
     archiveBaseName = modId
     archiveVersion = modVersion
@@ -99,5 +113,5 @@ tasks.register("generateGlint") {
 
 tasks.register("buildNeoForgeAll") {
     group = "build"
-    dependsOn(stonecutter.versions.dropWhile { it.version != "1.20.5" }.map { ":${it.version}:neoForgeJar" })
+    dependsOn(neoVersions.map { ":$it:neoForgeJar" })
 }

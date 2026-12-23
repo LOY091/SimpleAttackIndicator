@@ -7,7 +7,7 @@ A client-side Fabric and NeoForge mod that shows a small weapon icon and attack 
 
 ## Supported Minecraft versions
 
-Fabric supports all versions below. NeoForge support starts at **1.20.5** and uses a separate JAR for each Minecraft version.
+Use the same universal JAR for both loaders. Fabric supports all versions below. NeoForge support starts at **1.20.5**.
 
 | Java | Minecraft releases |
 | --- | --- |
@@ -33,7 +33,7 @@ Open the mod's settings through Fabric Mod Menu or the NeoForge Mods screen. Und
 
 ### NeoForge
 
-Install [NeoForge](https://neoforged.net/) and the NeoForge build of [Cloth Config API](https://modrinth.com/mod/cloth-config) for your Minecraft version. Place the matching mod JAR in your client’s `mods` folder. For example, Minecraft 1.21.1 uses `attackindicator-2.0.1+mc1.21.1-neoforge.jar`.
+Install [NeoForge](https://neoforged.net/) and the NeoForge build of [Cloth Config API](https://modrinth.com/mod/cloth-config) for your Minecraft version. Place `attackindicator-2.0.1-universal.jar` in your client's `mods` folder. Remove any separate SimpleAttackIndicator JAR first.
 
 ### Fabric
 
@@ -44,19 +44,19 @@ Install [NeoForge](https://neoforged.net/) and the NeoForge build of [Cloth Conf
 
 Place `attackindicator-2.0.1-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
 
-For Lunar Client, use a Fabric profile. If the launcher offers only older releases, add the JAR through that profile's Mods tab. Lunar's download browser uses the selected storefront's release listing. When uploading the universal JAR to Modrinth or CurseForge, select Fabric and include every supported Minecraft version listed above, including 26.2.
+For Lunar Client, use a Fabric profile. If the launcher offers only older releases, add the JAR through that profile's Mods tab. Lunar's download browser uses the selected storefront's release listing. When uploading the universal JAR to Modrinth or CurseForge, list Fabric from 1.20.1 and NeoForge from 1.20.5 for the supported versions above.
 
 ## Building
 
 Use **JDK 25 to run Gradle**. In IntelliJ IDEA, set **Gradle JVM** to JDK 25 under **Settings → Build, Execution, Deployment → Build Tools → Gradle**, then reload the Gradle project. The Foojay toolchain resolver can download JDK 17 or 21 for targets that require them.
 
-Build the universal Fabric JAR and all NeoForge JARs.
+Build the universal JAR for Fabric and NeoForge.
 
 ```powershell
-./gradlew buildUniversalJar buildNeoForgeAll
+./gradlew buildUniversalJar
 ```
 
-Fabric Loader selects the matching build from `build/libs/attackindicator-2.0.1-universal.jar`. The NeoForge JARs are in `build/libs/2.0.1/neoforge/`. To build a single NeoForge version, run `./gradlew :1.21.1:neoForgeJar` with the desired Minecraft version.
+The output is `build/libs/attackindicator-2.0.1-universal.jar`. To also build individual NeoForge JARs, run `./gradlew buildNeoForgeAll`. Those JARs are in `build/libs/2.0.1/neoforge/`. To build a single NeoForge version, run `./gradlew :1.21.1:neoForgeJar` with the desired Minecraft version.
 
 Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/2.0.1/`.
 

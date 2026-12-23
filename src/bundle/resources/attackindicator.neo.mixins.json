@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "loy091.attackindicator.neo.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["InGameHudMixin"]
+}
