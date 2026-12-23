@@ -1,8 +1,10 @@
 {
   "text.autoconfig.attackindicator.title": "Simple Attack Indicator Config",
 
-  "text.autoconfig.attackindicator.category.sword": "Sword Settings",
-  "text.autoconfig.attackindicator.category.axe": "Axe Settings",
+  "text.autoconfig.attackindicator.option.enchantmentGlint": "Enchantment Effect",
+  "text.autoconfig.attackindicator.option.enchantmentGlint.@Tooltip": "AUTO shows the effect on enchanted weapons. ALWAYS shows it on every weapon. NEVER hides it.",
+
+  "text.autoconfig.attackindicator.category.configurations": "Configurations",
 
   "text.autoconfig.attackindicator.option.swordIconMode": "Sword Icon Mode",
   "text.autoconfig.attackindicator.option.swordIconMode.@Tooltip": "Choose between AUTO/MANUAL/RANDOM material config for swords.",

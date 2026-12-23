@@ -6,7 +6,7 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 
 import loy091.attackindicator.config.AttackIndicatorConfig;
-import loy091.attackindicator.render.IndicatorHudRenderer;
+import loy091.attackindicator.render.FabricHud;
 
 public class SimpleAttackIndicatorClient implements ClientModInitializer {
     @Override
@@ -15,6 +15,6 @@ public class SimpleAttackIndicatorClient implements ClientModInitializer {
 
         SimpleAttackIndicator.LOGGER.info("[AttackIndicator] Client initialized.");
 
-        IndicatorHudRenderer.register();
+        FabricHud.register();
     }
 }

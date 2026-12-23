@@ -1,3 +1,10 @@
+## 2.0.1
+
+### Added
+
+- NeoForge support for Minecraft 1.20.5 through 26.4.
+- Added enchantment effects for enchanted weapon icons. Under **Configurations**, set **Enchantment Effect** to **AUTO** to match the weapon (default), **ALWAYS** to show the effect on every weapon, or **NEVER** to turn it off.
+
 ## 2.0.0
 
 ### Added

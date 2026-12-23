@@ -38,6 +38,18 @@ public class IndicatorLogic {
     private static final Map<WeaponCategory, WeaponMaterial> randomMaterialCache = new EnumMap<>(WeaponCategory.class);
     private static final Random RANDOM = new Random();
 
+    public static boolean showGlint(LocalPlayer player) {
+        AttackIndicatorConfig config = AutoConfig.getConfigHolder(AttackIndicatorConfig.class).getConfig();
+        if (config.enchantmentGlint == AttackIndicatorConfig.GlintMode.ALWAYS) return true;
+        if (config.enchantmentGlint == AttackIndicatorConfig.GlintMode.NEVER) return false;
+        //? if >=1.21.11 {
+        /*if (player.isUsingItem() && SpearIndicator.isChargingSpear(player.getUseItem())) {
+            return player.getUseItem().isEnchanted();
+        }
+        *///?}
+        return player.getMainHandItem().isEnchanted();
+    }
+
     public static IndicatorState compute(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null || !player.isAlive() || player.isSpectator() || client.getCameraEntity() != player) {

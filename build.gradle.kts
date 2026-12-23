@@ -95,3 +95,60 @@ tasks.register<Copy>("buildAndCollect") {
     from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
     into(rootProject.layout.buildDirectory.dir("libs/$modVersion"))
 }
+tasks.processResources {
+    dependsOn(":generateGlint")
+    from(rootProject.layout.buildDirectory.dir("generated/glint"))
+}
+
+if (sc.current.parsed >= "1.20.5") {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.neoforged.net/releases/") {
+                    metadataSources { artifact() }
+                }
+            }
+            filter {
+                includeGroup("net.neoforged")
+                includeGroup("net.neoforged.fancymodloader")
+            }
+        }
+    }
+    val neoApi by configurations.creating { isTransitive = false }
+    dependencies {
+        neoApi("net.neoforged:neoforge:${sc.properties["deps.neoforge"]}:universal@jar")
+        neoApi("net.neoforged.fancymodloader:loader:${sc.properties["deps.fml"]}@jar")
+        neoApi("net.neoforged:mergetool:2.0.7:api@jar")
+        neoApi("net.neoforged:bus:8.0.5@jar")
+    }
+    val neoSources = tasks.register<Sync>("neoForgeSources") {
+        from(rootProject.file("src/neoforge/java"))
+        into(layout.buildDirectory.dir("generated/neoForge"))
+        rename { it.removeSuffix(".template") }
+        expand(mapOf(
+            "clientDist" to if (sc.current.version == "1.20.5") "" else ", dist = Dist.CLIENT",
+            "clientGuard" to if (sc.current.version == "1.20.5") "if (net.neoforged.fml.loading.FMLEnvironment.dist != Dist.CLIENT) return;" else "",
+            "hidden" to if (sc.current.parsed >= "26.2") "gui.hud.isHidden()" else "options.hideGui",
+            "event" to if (sc.current.parsed >= "26.4") "RenderHudEvent" else "RenderGuiEvent",
+            "screen" to if (sc.current.parsed >= "1.21.11") "AutoConfigClient" else "AutoConfig"
+        ))
+    }
+    val neoCompile = tasks.register<JavaCompile>("compileNeoForge") {
+        source(neoSources)
+        classpath = neoApi + sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+        destinationDirectory.set(layout.buildDirectory.dir("classes/neoForge"))
+        options.compilerArgs.add("-proc:none")
+    }
+    tasks.register<Jar>("neoForgeJar") {
+        group = "build"
+        archiveClassifier = "neoforge"
+        destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs/$modVersion/neoforge"))
+        from(neoCompile)
+        from(sourceSets.main.get().output) {
+            exclude("fabric.mod.json", "**/AttackIndicatorModMenu.class", "**/SimpleAttackIndicatorClient.class", "**/FabricHud.class")
+        }
+        from(rootProject.file("src/neoforge/resources")) {
+            expand("version" to modVersion, "minecraft" to sc.current.version)
+        }
+    }
+}

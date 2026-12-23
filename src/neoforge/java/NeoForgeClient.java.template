@@ -1,0 +1,30 @@
+package loy091.attackindicator;
+
+import loy091.attackindicator.config.AttackIndicatorConfig;
+import loy091.attackindicator.render.IndicatorHudRenderer;
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.${event};
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(value = SimpleAttackIndicator.MOD_ID${clientDist})
+public class NeoForgeClient {
+    public NeoForgeClient(ModContainer container) {
+        ${clientGuard}
+        AutoConfig.register(AttackIndicatorConfig.class, GsonConfigSerializer::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+                (owner, parent) -> me.shedaniel.autoconfig.${screen}.getConfigScreen(AttackIndicatorConfig.class, parent).get());
+        NeoForge.EVENT_BUS.addListener(NeoForgeClient::render);
+    }
+
+    private static void render(${event}.Post event) {
+        if (!Minecraft.getInstance().${hidden}) {
+            IndicatorHudRenderer.renderFrame(event.getGuiGraphics());
+        }
+    }
+}

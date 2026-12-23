@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[3,)"
+license="MIT"
+
+[[mods]]
+modId="attackindicator"
+version="${version}"
+displayName="SimpleAttackIndicator"
+authors="LOY091"
+logoFile="assets/attackindicator/icon.png"
+description="A small weapon and cooldown indicator above your crosshair."
+
+[[mixins]]
+config="attackindicator.mixins.json"
+
+[[dependencies.attackindicator]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft}]"
+side="CLIENT"
+
+[[dependencies.attackindicator]]
+modId="cloth_config"
+type="required"
+versionRange="[14,)"
+side="CLIENT"

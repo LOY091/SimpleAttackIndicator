@@ -11,9 +11,6 @@
   "icon": "assets/attackindicator/icon.png",
   "environment": "client",
   "entrypoints": {
-    "main": [
-      "loy091.attackindicator.SimpleAttackIndicator"
-    ],
     "client": [
       "loy091.attackindicator.SimpleAttackIndicatorClient"
     ],

@@ -10,19 +10,25 @@ import loy091.attackindicator.indicator.WeaponMaterial;
 @Config(name = "attackindicator") // <-- Changed from "SimpleAttackIndicator"
 public class AttackIndicatorConfig implements ConfigData {
 
-    @ConfigEntry.Category("sword")
+    public enum GlintMode { AUTO, ALWAYS, NEVER }
+
+    @ConfigEntry.Category("configurations")
+    @ConfigEntry.Gui.Tooltip
+    public GlintMode enchantmentGlint = GlintMode.AUTO;
+
+    @ConfigEntry.Category("configurations")
     @ConfigEntry.Gui.Tooltip
     public IconMaterialMode swordIconMode = IconMaterialMode.AUTO;
 
-    @ConfigEntry.Category("sword")
+    @ConfigEntry.Category("configurations")
     @ConfigEntry.Gui.Tooltip
     public WeaponMaterial manualSwordMaterial = WeaponMaterial.DIAMOND;
 
-    @ConfigEntry.Category("axe")
+    @ConfigEntry.Category("configurations")
     @ConfigEntry.Gui.Tooltip
     public IconMaterialMode axeIconMode = IconMaterialMode.AUTO;
 
-    @ConfigEntry.Category("axe")
+    @ConfigEntry.Category("configurations")
     @ConfigEntry.Gui.Tooltip
     public WeaponMaterial manualAxeMaterial = WeaponMaterial.DIAMOND;
 }

@@ -3,11 +3,11 @@
 [curseforge]: https://www.curseforge.com/minecraft/mc-mods/simpleattackindicator
 [modrinth]: https://modrinth.com/mod/simpleattackindicator
 
-A client-side Fabric mod that shows a small weapon icon and attack cooldown indicator above the crosshair.
+A client-side Fabric and NeoForge mod that shows a small weapon icon and attack cooldown indicator above the crosshair.
 
 ## Supported Minecraft versions
 
-The universal Fabric JAR supports the Minecraft versions listed below, through **26.4**.
+Fabric supports all versions below. NeoForge support starts at **1.20.5** and uses a separate JAR for each Minecraft version.
 
 | Java | Minecraft releases |
 | --- | --- |
@@ -21,14 +21,28 @@ Weapon icons fill as the attack cooldown recovers. A yellow outline shows when a
 
 The spear indicator is available on Minecraft 1.21.11 and newer. The bar fills until a jab can be used. During a held charge, it fills through windup and drains through the damage window. Both jabs and held charges show a yellow outline when ready to hit. Only held charges shake the spear icon.
 
-## Runtime dependencies
+## Enchantment effect
+
+Open the mod's settings through Fabric Mod Menu or the NeoForge Mods screen. Under **Configurations**, **Enchantment Effect** controls the animated violet shimmer on swords, axes, maces and spears.
+
+- **AUTO** follows the displayed weapon's enchantments (default).
+- **ALWAYS** shows the shimmer on every weapon.
+- **NEVER** hides the shimmer.
+
+## Installation
+
+### NeoForge
+
+Install [NeoForge](https://neoforged.net/) and the NeoForge build of [Cloth Config API](https://modrinth.com/mod/cloth-config) for your Minecraft version. Place the matching mod JAR in your client’s `mods` folder. For example, Minecraft 1.21.1 uses `attackindicator-2.0.1+mc1.21.1-neoforge.jar`.
+
+### Fabric
 
 - [Fabric Loader](https://fabricmc.net/use/installer/)
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Cloth Config API](https://modrinth.com/mod/cloth-config)
 - [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds the in-game configuration screen.
 
-Place `attackindicator-2.0.0-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
+Place `attackindicator-2.0.1-universal.jar` in your `mods` folder. Use the Fabric API and Cloth Config releases for your Minecraft version.
 
 For Lunar Client, use a Fabric profile. If the launcher offers only older releases, add the JAR through that profile's Mods tab. Lunar's download browser uses the selected storefront's release listing. When uploading the universal JAR to Modrinth or CurseForge, select Fabric and include every supported Minecraft version listed above, including 26.2.
 
@@ -36,15 +50,15 @@ For Lunar Client, use a Fabric profile. If the launcher offers only older releas
 
 Use **JDK 25 to run Gradle**. In IntelliJ IDEA, set **Gradle JVM** to JDK 25 under **Settings → Build, Execution, Deployment → Build Tools → Gradle**, then reload the Gradle project. The Foojay toolchain resolver can download JDK 17 or 21 for targets that require them.
 
-Build the installable JAR for all supported Minecraft versions.
+Build the universal Fabric JAR and all NeoForge JARs.
 
 ```powershell
-./gradlew buildUniversalJar
+./gradlew buildUniversalJar buildNeoForgeAll
 ```
 
-The output is `build/libs/attackindicator-2.0.0-universal.jar`. Fabric Loader selects the matching build from the JAR.
+Fabric Loader selects the matching build from `build/libs/attackindicator-2.0.1-universal.jar`. The NeoForge JARs are in `build/libs/2.0.1/neoforge/`. To build a single NeoForge version, run `./gradlew :1.21.1:neoForgeJar` with the desired Minecraft version.
 
-Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/2.0.0/`.
+Use `./gradlew buildAndCollectAll` to collect the individual mod and source JARs in `build/libs/2.0.1/`.
 
 Build one specific version:
 

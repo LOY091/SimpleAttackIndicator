@@ -1,3 +1,7 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import kotlin.math.cos
+import kotlin.math.pow
 import groovy.json.JsonOutput
 
 stonecutter active "1.21.1"
@@ -64,4 +68,36 @@ tasks.register<Jar>("buildUniversalJar") {
 
     variantFiles.forEach { inputs.file(it).withPathSensitivity(PathSensitivity.NAME_ONLY) }
     from(variantFiles) { into("META-INF/jars") }
+}
+
+
+// Bake a moving violet highlight into strips clipped to each cooldown sprite.
+tasks.register("generateGlint") {
+    val sprites = file("src/main/resources/assets/attackindicator/textures/gui")
+    val output = layout.buildDirectory.dir("generated/glint/assets/attackindicator/textures/glint")
+    inputs.dir(sprites)
+    outputs.dir(output)
+    doLast {
+        sprites.walkTopDown().filter { it.isFile && "_stage_" in it.name && it.extension == "png" }.forEach { file ->
+            val icon = ImageIO.read(file)
+            val strip = BufferedImage(16, 256, BufferedImage.TYPE_INT_ARGB)
+            for (frame in 0 until 16) for (y in 0 until 16) for (x in 0 until 16) {
+                val opacity = icon.getRGB(x, y) ushr 24
+                if (opacity == 0) continue
+                val phase = (x + y * 0.65 - frame) * Math.PI / 8
+                val shine = (0.5 + 0.5 * cos(phase)).pow(5)
+                val alpha = (opacity * (0.19 + 0.54 * shine)).toInt()
+                val color = if (shine > 0.65) 0xE1ACFF else 0x9851FF
+                strip.setRGB(x, frame * 16 + y, (alpha shl 24) or color)
+            }
+            val target = output.get().asFile.resolve(file.relativeTo(sprites))
+            target.parentFile.mkdirs()
+            ImageIO.write(strip, "png", target)
+        }
+    }
+}
+
+tasks.register("buildNeoForgeAll") {
+    group = "build"
+    dependsOn(stonecutter.versions.dropWhile { it.version != "1.20.5" }.map { ":${it.version}:neoForgeJar" })
 }

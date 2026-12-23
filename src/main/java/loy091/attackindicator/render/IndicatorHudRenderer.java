@@ -1,20 +1,8 @@
 package loy091.attackindicator.render;
 
-//? if >=1.21 && <26.4 {
-import net.minecraft.client.DeltaTracker;
-//?}
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
-//? if <1.21.4 {
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-//?} elif <1.21.6 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
-*///?} else {
-/*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-*///?}
 //? if >=26.4 {
 /*import net.minecraft.client.gui.GuiPipeline;
 *///?} elif >=1.21.6 {
@@ -51,41 +39,7 @@ public class IndicatorHudRenderer {
     private static final ResourceLocation SHIELD_WARNING_READY_TEXTURE =
             SimpleAttackIndicator.id("textures/gui/shield_warning_ready.png");
 
-    public static void register() {
-        //? if <1.21.4 {
-        HudRenderCallback.EVENT.register(IndicatorHudRenderer::render);
-        //?} elif <1.21.6 {
-        /*HudLayerRegistrationCallback.EVENT.register(drawer -> drawer.attachLayerAfter(
-                IdentifiedLayer.CROSSHAIR,
-                SimpleAttackIndicator.id("indicator"),
-                IndicatorHudRenderer::render
-        ));
-        *///?} elif >=26.4 {
-        /*HudElementRegistry.attachElementAfter(
-                VanillaHudElements.CROSSHAIR,
-                SimpleAttackIndicator.id("indicator"),
-                IndicatorHudRenderer::renderFrame
-        );
-        *///?} else {
-        /*HudElementRegistry.attachElementAfter(
-                VanillaHudElements.CROSSHAIR,
-                SimpleAttackIndicator.id("indicator"),
-                IndicatorHudRenderer::render
-        );
-        *///?}
-    }
-
-    //? if <1.21 {
-    /*private static void render(GuiGraphics context, float tickDelta) {
-        renderFrame(context);
-    }
-    *///?} elif <26.4 {
-    private static void render(GuiGraphics context, DeltaTracker tickCounter) {
-        renderFrame(context);
-    }
-    //?}
-
-    private static void renderFrame(GuiGraphics context) {
+    public static void renderFrame(GuiGraphics context) {
         Minecraft client = Minecraft.getInstance();
         //? if <1.21.4 {
         if (client.options.hideGui) return;
@@ -120,6 +74,12 @@ public class IndicatorHudRenderer {
         ResourceLocation texture = SimpleAttackIndicator.id(
                 "textures/gui/" + materialPath + weaponName + "_stage_" + stage + ".png");
         drawScaledIcon(context, texture, iconX, iconY, ICON_SIZE);
+        if (IndicatorLogic.showGlint(client.player)) {
+            int frame = (int) (System.nanoTime() / 75_000_000L & 15);
+            ResourceLocation glint = SimpleAttackIndicator.id(
+                    "textures/glint/" + materialPath + weaponName + "_stage_" + stage + ".png");
+            drawTexture(context, glint, iconX, iconY, ICON_SIZE, frame * TEXTURE_RESOLUTION, 16 * TEXTURE_RESOLUTION);
+        }
         if (state.hitReady()) {
             String borderFolder = "";
             if (state.category() == WeaponCategory.AXE && stage > 0) {
@@ -159,18 +119,23 @@ public class IndicatorHudRenderer {
     }
 
     private static void drawScaledIcon(GuiGraphics context, ResourceLocation texture, int x, int y, int size) {
+        drawTexture(context, texture, x, y, size, 0, TEXTURE_RESOLUTION);
+    }
+
+    private static void drawTexture(GuiGraphics context, ResourceLocation texture, int x, int y, int size,
+                                    int sourceY, int textureHeight) {
         //? if <1.21.2 {
-        context.blit(texture, x, y, size, size, 0, 0,
-                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        context.blit(texture, x, y, size, size, 0, sourceY,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, textureHeight);
         //?} elif <1.21.6 {
-        /*context.blit(RenderType::guiTextured, texture, x, y, 0, 0, size, size,
-                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        /*context.blit(RenderType::guiTextured, texture, x, y, 0, sourceY, size, size,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, textureHeight);
         *///?} elif >=26.4 {
-        /*context.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, size, size,
-                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        /*context.blit(GuiPipeline.TEXTURED, texture, x, y, 0, sourceY, size, size,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, textureHeight);
         *///?} else {
-        /*context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, size, size,
-                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION);
+        /*context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, sourceY, size, size,
+                TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, TEXTURE_RESOLUTION, textureHeight);
         *///?}
     }
 
